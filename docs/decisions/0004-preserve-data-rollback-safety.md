@@ -23,7 +23,10 @@ Before recovery, classify changes since the known-good release:
 - additive and backward-compatible changes may permit image rollback;
 - recoverable destructive or incorrect changes usually require a forward fix;
 - irreversible or uncertain data changes require an owned restore decision
-  using a verified recovery point and an understood data-loss window.
+  using a named recovery point whose freshness has been checked and whose
+  restore procedure has succeeded in a representative drill. The decision
+  records the resulting data-loss window; the existence of a backup alone is
+  not evidence that the change is restorable.
 
 ## Consequences
 
