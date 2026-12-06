@@ -15,12 +15,36 @@ Health checks should be:
 - protected from leaking configuration or customer data;
 - observable from the same network path used by the relevant caller.
 
+Serving readiness and background convergence are different contracts. A queue
+backlog, delayed synchronization, or stale replica needs a visible degradation
+signal and an owner, but should not automatically remove an otherwise usable
+service from routing. Conversely, a green process check must not hide an
+unusable data path. Publish the signals separately and define which one each
+caller uses.
+
 ## Monitoring and alerts
 
 Monitor user-visible availability, certificate and DNS health, container or
 process health, resource pressure, and product-specific failure signals. Alerts
 need an owner and an action. A dashboard without a response path is not an
 operational control.
+
+For replicated or offline-capable products, monitor convergence age, deletion
+or tombstone lag, retry exhaustion, and dead-letter work. Preserve enough
+identity to reconcile a failed operation without placing customer content or
+credentials in telemetry.
+
+## Bounded external dependencies
+
+An external provider is both a reliability boundary and a resource boundary.
+Define per-operation deadlines, concurrency and spend limits, and whether a
+fallback is allowed. Reserve scarce capacity before starting expensive work so
+concurrent requests cannot all pass a stale budget check.
+
+Fallbacks should be approved, ordered, and bounded rather than open-ended. Log
+each attempt's provider, outcome, latency, and cost without sensitive payloads.
+When no safe route remains, fail or degrade explicitly; do not let accounting
+or telemetry errors hide the primary operation's result.
 
 ## Backup and restore
 
@@ -48,8 +72,10 @@ Runbooks should optimize for decisions under pressure:
 2. Stop concurrent changes.
 3. Preserve logs and evidence.
 4. Choose between mitigation, rollback, and forward repair.
-5. Verify recovery from outside the service boundary.
-6. Record follow-up work with an owner.
+5. If schema or durable data changed, classify whether restoration is required
+   before moving an image pointer.
+6. Verify recovery from outside the service boundary.
+7. Record follow-up work with an owner.
 
 Post-incident reviews should distinguish the triggering change from conditions
 that allowed the impact to spread or remain undetected.
