@@ -19,6 +19,28 @@ Scanner installers should verify both publisher identity and downloaded bytes:
 Different repositories can advance scanner versions independently while using
 one reviewed installation and reporting pattern.
 
+## CI execution boundary
+
+Repository-controlled automation is an untrusted workload, especially for pull
+requests and self-hosted runners.
+
+- Run untrusted changes without deployment secrets or access to a persistent
+  privileged container daemon.
+- Give trusted deployment jobs a separate protected context with minimal,
+  short-lived credentials.
+- Prefer a fresh per-job account, workspace, runtime directory, and rootless
+  container daemon. Destroy them after the job.
+- Admit a job only after verifying the effective CPU, memory, storage, device,
+  and network controls it depends on. Labels and desired configuration are not
+  evidence of the running boundary.
+- Stop new admission under host pressure or during maintenance while allowing
+  already-running work to reach a defined terminal state.
+- Roll out execution changes through a canary with recorded failure, cleanup,
+  credential-isolation, and recovery evidence before retiring the previous
+  path.
+
+See [Decision 0003](decisions/0003-isolate-self-hosted-ci-execution.md).
+
 ## Secrets
 
 - Store production values in the deployment system, not the repository.
